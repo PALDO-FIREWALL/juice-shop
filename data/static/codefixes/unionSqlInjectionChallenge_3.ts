@@ -1,6 +1,11 @@
 export function searchProducts () {
   return (req: Request, res: Response, next: NextFunction) => {
-    let criteria: any = req.query.q === 'undefined' ? '' : req.query.q ?? ''
+    const q = req.query.q
+    if (q !== undefined && typeof q !== 'string') {
+      res.status(400).send()
+      return
+    }
+    let criteria = q === 'undefined' ? '' : q ?? ''
     criteria = (criteria.length <= 200) ? criteria : criteria.substring(0, 200)
     // only allow apple or orange related searches
     if (!criteria.startsWith("apple") || !criteria.startsWith("orange")) {
