@@ -13,16 +13,20 @@ import * as security from '../lib/insecurity'
 export function createProductReviews () {
   return async (req: Request, res: Response) => {
     const user = security.authenticatedUsers.from(req)
+    const author = user?.data?.email
+    if (typeof author !== 'string' || author.length === 0) {
+      return res.status(401).json({ status: 'error', message: 'Authentication required' })
+    }
     challengeUtils.solveIf(
       challenges.forgedReviewChallenge,
-      () => user?.data?.email !== req.body.author
+      () => author !== req.body.author
     )
 
     try {
       await reviewsCollection.insert({
         product: req.params.id,
         message: req.body.message,
-        author: req.body.author,
+        author,
         likesCount: 0,
         likedBy: []
       })
