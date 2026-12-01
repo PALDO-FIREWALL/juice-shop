@@ -27,7 +27,15 @@ export const findFilesWithCodeChallenges = async (paths: readonly string[]): Pro
         )
         matches.push(...moreMatches)
       } else {
-        const code = await fs.readFile(currPath, 'utf8')
+        const { promises, constants } = await import('fs')
+        const handle = await promises.open(currPath, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+        let code: string
+        try {
+          if (!(await handle.stat()).isFile()) continue
+          code = await handle.readFile('utf8')
+        } finally {
+          await handle.close()
+        }
         if (
           // strings are split so that it doesn't find itself...
           code.includes('// vuln-code' + '-snippet start') ||
