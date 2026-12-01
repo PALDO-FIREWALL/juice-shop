@@ -59,11 +59,11 @@ const chatTools = {
   getProductReviews: tool({
     description: 'Get all reviews for a specific product by its ID',
     inputSchema: z.object({
-      id: z.string().describe('The product ID to get reviews for')
+      id: z.string().refine(value => value.length > 0 && !/[^0-9]/.test(value) && Number.isSafeInteger(Number(value))).describe('The product ID to get reviews for')
     }),
     execute: async ({ id }) => {
-      const productId = Number(Id)
-      return await db.reviewsCollection.find({ $where: 'this.product == ' + productId }) as Review[]
+      const productId = Number(id)
+      return await db.reviewsCollection.find({ product: productId }) as Review[]
     }
   }),
 
